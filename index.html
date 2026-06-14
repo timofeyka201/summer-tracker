@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лето · Трекер</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap');
+
+  :root{
+    --bg: #14202b;
+    --surface: #1d2e3c;
+    --surface-2: #25394a;
+    --border: #34495c;
+    --text: #eaf1f6;
+    --muted: #8ea3b3;
+    --sun: #f2a65a;
+    --teal: #5fd4c0;
+    --danger: #e8806a;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    margin:0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    min-height: 100vh;
+    display:flex;
+    justify-content:center;
+    padding: 18px 12px 60px;
+  }
+
+  .app{
+    width: 100%;
+    max-width: 420px;
+  }
+
+  header{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    margin-bottom: 14px;
+  }
+  header h1{
+    font-family:'Space Grotesk', sans-serif;
+    font-size: 22px;
+    margin:0;
+    letter-spacing: 0.5px;
+  }
+  header .sub{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .datebar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 6px;
+    margin-bottom: 14px;
+  }
+  .datebar button{
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 20px;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .datebar button:hover{ background: var(--surface-2); color: var(--text); }
+  .datebar .label{
+    text-align:center;
+    flex:1;
+  }
+  .datebar .label .day{
+    font-family:'Space Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: capitalize;
+  }
+  .datebar .label .today-mark{
+    font-size: 11px;
+    color: var(--teal);
+    font-family:'JetBrains Mono', monospace;
+  }
+
+  .stats{
+    display:flex;
+    align-items:center;
+    gap: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .ring-wrap{ position:relative; width:74px; height:74px; flex-shrink:0; }
+  .ring-wrap svg{ transform: rotate(-90deg); }
+  .ring-bg{ stroke: var(--surface-2); }
+  .ring-fg{ stroke: var(--sun); stroke-linecap: round; transition: stroke-dashoffset .4s ease; }
+  .ring-label{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 15px; font-weight: 700;
+  }
+  .stats-text{ flex:1; }
+  .stats-text .streak{
+    font-family:'Space Grotesk', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    display:flex; align-items:center; gap:6px;
+  }
+  .stats-text .streak .flame{ color: var(--sun); }
+  .stats-text .desc{
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+
+  .section-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin: 18px 4px 8px;
+  }
+
+  .card{
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .task{
+    display:flex;
+    align-items:flex-start;
+    gap: 12px;
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--border);
+    cursor:pointer;
+    transition: background .15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .task:last-child{ border-bottom:none; }
+  .task:active{ background: var(--surface-2); }
+
+  .box{
+    width: 22px; height: 22px;
+    border-radius: 7px;
+    border: 1.5px solid var(--muted);
+    flex-shrink:0;
+    margin-top: 2px;
+    display:flex; align-items:center; justify-content:center;
+    transition: all .15s;
+  }
+  .box svg{ opacity:0; transform: scale(0.5); transition: all .15s; }
+  .task.done .box{ background: var(--teal); border-color: var(--teal); }
+  .task.done .box svg{ opacity:1; transform: scale(1); }
+  .task.done .title{ color: var(--muted); text-decoration: line-through; }
+
+  .task-text .title{ font-size: 14.5px; font-weight: 600; }
+  .task-text .desc{ font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  textarea{
+    width:100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    padding: 12px 14px;
+    resize: vertical;
+    min-height: 64px;
+  }
+  textarea::placeholder{ color: var(--muted); }
+  textarea:focus{ outline: none; border-color: var(--teal); }
+
+  .footer-note{
+    text-align:center;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 18px;
+    font-family:'JetBrains Mono', monospace;
+  }
+
+  .toast{
+    position: fixed;
+    bottom: 16px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-size: 12px;
+    opacity: 0;
+    transition: all .25s;
+    pointer-events:none;
+  }
+  .toast.show{ opacity:1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <h1>☀ Лето 2026</h1>
+    <div class="sub" id="dayOfSummer">день — / 92</div>
+  </header>
+
+  <div class="datebar">
+    <button id="prevDay" aria-label="Предыдущий день">‹</button>
+    <div class="label">
+      <div class="day" id="dateLabel">—</div>
+      <div class="today-mark" id="todayMark"></div>
+    </div>
+    <button id="nextDay" aria-label="Следующий день">›</button>
+  </div>
+
+  <div class="stats">
+    <div class="ring-wrap">
+      <svg width="74" height="74" viewBox="0 0 74 74">
+        <circle class="ring-bg" cx="37" cy="37" r="31" fill="none" stroke-width="7"/>
+        <circle class="ring-fg" id="ring" cx="37" cy="37" r="31" fill="none" stroke-width="7"
+                stroke-dasharray="194.8" stroke-dashoffset="194.8"/>
+      </svg>
+      <div class="ring-label" id="ringLabel">0%</div>
+    </div>
+    <div class="stats-text">
+      <div class="streak"><span class="flame" id="flame">🔥</span><span id="streakNum">0</span> дней подряд</div>
+      <div class="desc">Полный день = все 6 пунктов отмечены. Серия считается по выполненным дням без пропусков.</div>
+    </div>
+  </div>
+
+  <div class="section-title">Сегодня</div>
+  <div class="card" id="taskList"></div>
+
+  <div class="section-title">Раз в неделю</div>
+  <div class="card" id="weekList"></div>
+
+  <div class="section-title">Заметка дня</div>
+  <textarea id="note" placeholder="Как прошёл день, что мешало, что получилось…"></textarea>
+
+  <div class="footer-note" id="weekLabel">неделя —</div>
+</div>
+
+<div class="toast" id="toast">Сохранено</div>
+
+<script>
+const TASKS = [
+  { id: 'workout',   title: 'Тренировка',           desc: 'Регулярка из плана' },
+  { id: 'nutrition', title: 'Питание',              desc: 'Зафиксировать приёмы пищи в трекере' },
+  { id: 'economics', title: 'Экономика — 1 урок',   desc: 'Курс Фоксфорд' },
+  { id: 'english',   title: 'Английский — 1 час',   desc: 'ЕГЭ-курс / фильм / спикинг / чтение' },
+  { id: 'project',   title: 'Проект / AI-автоматизация', desc: 'MVP сертификации + AI-скиллы' },
+  { id: 'reading',   title: 'Чтение перед сном',     desc: '' },
+];
+
+const WEEK_TASKS = [
+  { id: 'finance', title: 'Финансы недели', desc: '30% отложено, бюджет проверен, без импульсивных покупок' },
+];
+
+let current = new Date();
+let dayData = { tasks: {}, note: '' };
+let weekData = { tasks: {} };
+
+const pad = n => String(n).padStart(2,'0');
+const fmtDate = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dayKey = d => `day:${fmtDate(d)}`;
+
+function isoWeek(d){
+  const date = new Date(d.getTime());
+  date.setHours(0,0,0,0);
+  date.setDate(date.getDate() + 3 - (date.getDay()+6)%7);
+  const week1 = new Date(date.getFullYear(),0,4);
+  const weekNum = 1 + Math.round(((date - week1) / 86400000 - 3 + (week1.getDay()+6)%7)/7);
+  return `${date.getFullYear()}-W${pad(weekNum)}`;
+}
+const weekKey = d => `week:${isoWeek(d)}`;
+
+function dayOfSummer(d){
+  const year = d.getFullYear();
+  const start = new Date(year,5,1);
+  const end = new Date(year,7,31);
+  if (d < start || d > end) return null;
+  return Math.floor((d - start)/86400000) + 1;
+}
+
+function showToast(){
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>t.classList.remove('show'), 1200);
+}
+
+function loadDay(d){
+  try{
+    const raw = localStorage.getItem(dayKey(d));
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return { tasks: {}, note: '' };
+}
+function saveDay(d, data){
+  try{ localStorage.setItem(dayKey(d), JSON.stringify(data)); showToast(); }
+  catch(e){ console.error('save day error', e); }
+}
+function loadWeek(d){
+  try{
+    const raw = localStorage.getItem(weekKey(d));
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return { tasks: {} };
+}
+function saveWeek(d, data){
+  try{ localStorage.setItem(weekKey(d), JSON.stringify(data)); showToast(); }
+  catch(e){ console.error('save week error', e); }
+}
+
+function isFullDay(data){
+  return TASKS.every(t => data.tasks && data.tasks[t.id]);
+}
+
+function computeStreak(){
+  let streak = 0;
+  let cursor = new Date(current.getTime());
+
+  if (!isFullDay(dayData) && fmtDate(cursor) === fmtDate(new Date())) {
+    cursor.setDate(cursor.getDate()-1);
+  }
+
+  for(let i=0;i<60;i++){
+    const data = loadDay(cursor);
+    if(isFullDay(data)) {
+      streak++;
+      cursor.setDate(cursor.getDate()-1);
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+function renderTaskList(){
+  const list = document.getElementById('taskList');
+  list.innerHTML = '';
+  TASKS.forEach(t=>{
+    const done = !!(dayData.tasks && dayData.tasks[t.id]);
+    const row = document.createElement('div');
+    row.className = 'task' + (done?' done':'');
+    row.innerHTML = `
+      <div class="box">
+        <svg width="13" height="10" viewBox="0 0 13 10" fill="none">
+          <path d="M1 5L4.5 8.5L12 1" stroke="#14202b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="task-text">
+        <div class="title">${t.title}</div>
+        ${t.desc ? `<div class="desc">${t.desc}</div>` : ''}
+      </div>`;
+    row.addEventListener('click', ()=>{
+      dayData.tasks[t.id] = !dayData.tasks[t.id];
+      saveDay(current, dayData);
+      renderTaskList();
+      renderStats();
+    });
+    list.appendChild(row);
+  });
+}
+
+function renderWeekList(){
+  const list = document.getElementById('weekList');
+  list.innerHTML = '';
+  WEEK_TASKS.forEach(t=>{
+    const done = !!(weekData.tasks && weekData.tasks[t.id]);
+    const row = document.createElement('div');
+    row.className = 'task' + (done?' done':'');
+    row.innerHTML = `
+      <div class="box">
+        <svg width="13" height="10" viewBox="0 0 13 10" fill="none">
+          <path d="M1 5L4.5 8.5L12 1" stroke="#14202b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="task-text">
+        <div class="title">${t.title}</div>
+        ${t.desc ? `<div class="desc">${t.desc}</div>` : ''}
+      </div>`;
+    row.addEventListener('click', ()=>{
+      weekData.tasks[t.id] = !weekData.tasks[t.id];
+      saveWeek(current, weekData);
+      renderWeekList();
+    });
+    list.appendChild(row);
+  });
+}
+
+function renderStats(){
+  const total = TASKS.length;
+  const done = TASKS.filter(t=>dayData.tasks && dayData.tasks[t.id]).length;
+  const pct = Math.round((done/total)*100);
+  const circumference = 194.8;
+  const offset = circumference - (circumference * done/total);
+  document.getElementById('ring').setAttribute('stroke-dashoffset', offset);
+  document.getElementById('ringLabel').textContent = pct + '%';
+
+  const streak = computeStreak();
+  document.getElementById('streakNum').textContent = streak;
+  document.getElementById('flame').style.opacity = streak > 0 ? '1' : '0.35';
+}
+
+function renderDateBar(){
+  const label = current.toLocaleDateString('ru-RU', { weekday:'long', day:'numeric', month:'long' });
+  document.getElementById('dateLabel').textContent = label;
+  const isToday = fmtDate(current) === fmtDate(new Date());
+  document.getElementById('todayMark').textContent = isToday ? 'сегодня' : '';
+
+  const ds = dayOfSummer(current);
+  document.getElementById('dayOfSummer').textContent = ds ? `день ${ds} / 92` : '—';
+
+  document.getElementById('weekLabel').textContent = 'неделя ' + isoWeek(current).split('-W')[1];
+}
+
+function render(){
+  renderDateBar();
+  dayData = loadDay(current);
+  if(!dayData.tasks) dayData.tasks = {};
+  weekData = loadWeek(current);
+  if(!weekData.tasks) weekData.tasks = {};
+
+  document.getElementById('note').value = dayData.note || '';
+  renderTaskList();
+  renderWeekList();
+  renderStats();
+}
+
+document.getElementById('prevDay').addEventListener('click', ()=>{
+  current.setDate(current.getDate()-1);
+  render();
+});
+document.getElementById('nextDay').addEventListener('click', ()=>{
+  current.setDate(current.getDate()+1);
+  render();
+});
+
+let noteTimer;
+document.getElementById('note').addEventListener('input', (e)=>{
+  dayData.note = e.target.value;
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(()=> saveDay(current, dayData), 600);
+});
+
+render();
+</script>
+</body>
+</html>
